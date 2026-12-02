@@ -21,7 +21,7 @@ public class PacienteService {
 
     public PacienteResponseDTO criar(PacienteRequestDTO dto) {
         Usuario usuario = usuarioRepository.findById(dto.getUsuarioId())
-                .orElseThrow(() -> new RuntimeException("Usuário não encontrado"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario nao encontrado"));
 
         Paciente paciente = new Paciente();
         paciente.setNome(dto.getNome());
@@ -46,13 +46,13 @@ public class PacienteService {
 
     public PacienteResponseDTO buscarPorId(Long id) {
         Paciente paciente = pacienteRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Paciente não encontrado"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Paciente nao encontrado"));
         return toResponse(paciente);
     }
 
     public PacienteResponseDTO atualizar(Long id, PacienteRequestDTO dto) {
         Paciente paciente = pacienteRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Paciente não encontrado"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Paciente nao encontrado"));
 
         paciente.setNome(dto.getNome());
         paciente.setDataNascimento(dto.getDataNascimento());
@@ -64,7 +64,7 @@ public class PacienteService {
 
     public void deletar(Long id) {
         pacienteRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Paciente não encontrado"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Paciente nao encontrado"));
         pacienteRepository.deleteById(id);
     }
 

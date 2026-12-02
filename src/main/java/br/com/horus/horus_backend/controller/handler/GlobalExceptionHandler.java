@@ -42,7 +42,10 @@ public class GlobalExceptionHandler {
                 .toList();
 
         log.warn("Erro de validacao tratado: {}", details);
-        return buildResponse(HttpStatus.BAD_REQUEST, "Dados invalidos na requisicao", details);
+        String message = details.isEmpty()
+                ? "Dados invalidos na requisicao"
+                : "Dados invalidos na requisicao: " + String.join("; ", details);
+        return buildResponse(HttpStatus.BAD_REQUEST, message, details);
     }
 
     @ExceptionHandler(ResponseStatusException.class)
@@ -61,13 +64,14 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MultipartException.class)
     public ResponseEntity<ApiErrorResponseDTO> handleMultipartException(MultipartException ex) {
         log.warn("Erro multipart tratado: {}", ex.getMessage(), ex);
-        return buildResponse(HttpStatus.BAD_REQUEST, "Requisicao multipart invalida", List.of(ex.getMessage()));
+        return buildResponse(HttpStatus.BAD_REQUEST, "Requisicao multipart invalida", List.of());
     }
 
     @ExceptionHandler(RuntimeException.class)
     public ResponseEntity<ApiErrorResponseDTO> handleRuntimeException(RuntimeException ex) {
+        // Detalhes internos (stack trace, mensagens de bibliotecas/SQL) ficam apenas no log do servidor.
         log.error("RuntimeException nao esperada tratada pelo handler global", ex);
-        return buildResponse(HttpStatus.BAD_REQUEST, ex.getMessage(), List.of());
+        return buildResponse(HttpStatus.INTERNAL_SERVER_ERROR, "Erro interno ao processar a requisicao", List.of());
     }
 
     private ResponseEntity<ApiErrorResponseDTO> buildResponse(HttpStatus status, String message, List<String> details) {

@@ -7,4 +7,5 @@ README.md
 HELP.md
 .env
 .env.*
+*.env
 !.env.example

@@ -15,7 +15,7 @@ spring:
   jpa:
     hibernate:
       ddl-auto: ${JPA_DDL_AUTO:update}
-    show-sql: ${JPA_SHOW_SQL:true}
+    show-sql: ${JPA_SHOW_SQL:false}
     open-in-view: ${JPA_OPEN_IN_VIEW:false}
 
 ai:
@@ -30,6 +30,10 @@ app:
   upload:
     exames-dir: ${APP_UPLOAD_EXAMES_DIR:uploads/exames}
     public-path: ${APP_UPLOAD_PUBLIC_PATH:/uploads/exames}
+  security:
+    login:
+      max-attempts: ${APP_LOGIN_MAX_ATTEMPTS:5}
+      lock-minutes: ${APP_LOGIN_LOCK_MINUTES:15}
   cors:
     allowed-origins: ${APP_CORS_ALLOWED_ORIGINS:http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000,http://127.0.0.1:3000}
 
@@ -42,3 +46,8 @@ supabase:
 
 server:
   port: ${PORT:${SERVER_PORT:8080}}
+
+logging:
+  pattern:
+    # Inclui o id de correlacao e o IP de origem (preenchidos pelo RequestAuditFilter) em todas as linhas.
+    level: "%5p [req=%X{requestId:-} ip=%X{clientIp:-}]"

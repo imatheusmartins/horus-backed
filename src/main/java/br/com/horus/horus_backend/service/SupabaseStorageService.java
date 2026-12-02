@@ -1,6 +1,7 @@
 package br.com.horus.horus_backend.service;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.core.io.ByteArrayResource;
@@ -20,6 +21,7 @@ import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 @ConditionalOnProperty(name = "app.storage.provider", havingValue = "supabase")
 public class SupabaseStorageService implements FileStorageService {
 
@@ -92,9 +94,14 @@ public class SupabaseStorageService implements FileStorageService {
                 .onStatus(status -> status.is4xxClientError() || status.is5xxServerError(),
                         response -> response.bodyToMono(String.class)
                                 .defaultIfEmpty("Sem detalhes")
-                                .map(body -> new ResponseStatusException(
-                                        HttpStatus.BAD_GATEWAY,
-                                        "Erro ao enviar imagem para o Supabase Storage: " + body)))
+                                .map(body -> {
+                                    // O corpo de erro do provedor fica so no log; o cliente recebe mensagem generica.
+                                    log.warn("Supabase Storage retornou HTTP {} no upload. path={}, body={}",
+                                            response.statusCode().value(), path, body);
+                                    return new ResponseStatusException(
+                                            HttpStatus.BAD_GATEWAY,
+                                            "Erro ao enviar imagem para o armazenamento");
+                                }))
                 .bodyToMono(Void.class)
                 .block();
     }

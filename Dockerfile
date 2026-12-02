@@ -15,7 +15,13 @@ FROM eclipse-temurin:21-jre
 
 WORKDIR /app
 
-COPY --from=build /app/target/*.jar app.jar
+# Executa a aplicacao com usuario sem privilegios (principio do menor privilegio).
+RUN groupadd --system horus && useradd --system --gid horus --no-create-home horus \
+    && mkdir -p /app/uploads && chown -R horus:horus /app
+
+COPY --from=build --chown=horus:horus /app/target/*.jar app.jar
+
+USER horus
 
 EXPOSE 8080
 

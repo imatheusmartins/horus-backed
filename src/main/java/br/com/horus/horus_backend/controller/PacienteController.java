@@ -2,6 +2,7 @@ package br.com.horus.horus_backend.controller;
 
 import br.com.horus.horus_backend.dto.paciente.*;
 import br.com.horus.horus_backend.service.PacienteService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -15,7 +16,7 @@ public class PacienteController {
     private final PacienteService pacienteService;
 
     @PostMapping
-    public ResponseEntity<PacienteResponseDTO> criar(@RequestBody PacienteRequestDTO dto) {
+    public ResponseEntity<PacienteResponseDTO> criar(@Valid @RequestBody PacienteRequestDTO dto) {
         return ResponseEntity.ok(pacienteService.criar(dto));
     }
 
@@ -30,7 +31,7 @@ public class PacienteController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<PacienteResponseDTO> atualizar(@PathVariable Long id, @RequestBody PacienteRequestDTO dto) {
+    public ResponseEntity<PacienteResponseDTO> atualizar(@PathVariable Long id, @Valid @RequestBody PacienteRequestDTO dto) {
         return ResponseEntity.ok(pacienteService.atualizar(id, dto));
     }
 
